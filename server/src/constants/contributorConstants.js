@@ -1,0 +1,7 @@
+export const CONTRIBUTOR_STATUS = Object.freeze({
+  PENDING:   "PENDING",
+  APPROVED:  "APPROVED",
+  REJECTED:  "REJECTED",
+  SUSPENDED: "SUSPENDED",
+  REVOKED:   "REVOKED",
+});

@@ -1,0 +1,110 @@
+Project Structure
+src/
+│
+├── assets/
+├── components/
+│   ├── common/
+│   ├── layout/
+│   ├── ui/
+│   ├── charts/
+│   └── forms/
+│
+├── pages/
+│
+├── hooks/
+│
+├── services/
+│
+├── context/
+│
+├── layouts/
+│
+├── utils/
+│
+├── constants/
+│
+├── types/
+│
+└── routes/
+Component Rules
+
+Examples:
+
+Every page must use reusable components.
+Never duplicate button implementations.
+Use common cards.
+Use common tables.
+Use common forms.
+API Rules
+
+Example
+
+React
+
+↓
+
+Axios Service
+
+↓
+
+API Layer
+
+↓
+
+Express Backend
+
+Never call APIs directly inside components.
+
+State Management
+
+Specify whether you'll use:
+
+React Context
+Zustand
+Redux Toolkit
+
+For your project, Zustand is a great fit—simple, lightweight, and more than sufficient.
+
+Styling Rules
+
+Example:
+
+Tailwind CSS
+No inline styles
+Reusable utility classes
+Responsive-first development
+Naming Convention
+PascalCase
+
+Components
+
+camelCase
+
+Functions
+
+UPPER_CASE
+
+Constants
+Error Handling
+
+Every page should implement:
+
+Loading state
+Empty state
+Error state
+Success feedback
+AI Components
+
+Define reusable components like:
+
+AIChat
+
+AIMessage
+
+SourceCard
+
+SuggestedPrompt
+
+TypingIndicator
+
+so they aren't recreated for every feature.

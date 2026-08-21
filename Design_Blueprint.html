@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Design Plan — CauseHouse Landing Page Rebuild</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+/* ── Reset ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+img { display: block; max-width: 100%; }
+a { text-decoration: none; }
+button { cursor: pointer; border: none; background: none; font: inherit; }
+ul { list-style: none; }
+
+/* ── Tokens ── */
+:root {
+  --ink:       #1C2B1E;
+  --ink-mid:   #2E4231;
+  --parchment: #F0EBE0;
+  --cream:     #FAF7F2;
+  --gold:      #C9A84C;
+  --gold-lt:   #E4C97A;
+  --sage:      #7A9E7E;
+  --sage-lt:   #A8C4AB;
+  --mute:      #8A9E8C;
+  --border:    rgba(255,255,255,0.1);
+  --border-dk: rgba(28,43,30,0.12);
+
+  --serif: 'DM Serif Display', Georgia, serif;
+  --sans:  'Inter', system-ui, sans-serif;
+
+  --r: 6px;
+  --r-lg: 12px;
+}
+
+/* ── Base ── */
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink);
+  background: var(--cream);
+  overflow-x: hidden;
+}
+
+/* ── Nav ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 clamp(20px, 5vw, 72px);
+  height: 68px;
+  background: rgba(28,43,30,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+.nav-logo {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  color: var(--parchment);
+  letter-spacing: -0.01em;
+}
+.nav-logo span { color: var(--gold); }
+.nav-links {
+  display: flex; gap: 32px;
+}
+.nav-links a {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--sage-lt);
+  letter-spacing: 0.01em;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--parchment); }
+.nav-cta {
+  padding: 9px 22px;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: var(--r);
+  transition: background 0.2s, transform 0.15s;
+}
+.nav-cta:hover { background: var(--gold-lt); transform: translateY(-1px); }
+.nav-hamburger { display: none; flex-direction: column; gap: 5px; padding: 4px; }
+.nav-hamburger span { display: block; width: 22px; height: 2px; background: var(--parchment); border-radius: 2px; }
+
+/* ── Hero ── */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  background: var(--ink);
+  display: flex; align-items: center;
+  padding: 100px clamp(20px, 5vw, 72px) 80px;
+  overflow: hidden;
+}
+/* Growth rings — SVG behind headline */
+.hero-rings {
+  position: absolute;
+  top: 50%; left: 55%;
+  transform: translate(-50%, -50%);
+  width: min(700px, 90vw);
+  height: min(700px, 90vw);
+  opacity: 0;
+  animation: ringsIn 1.6s ease forwards 0.3s;
+}
+@keyframes ringsIn {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(0.88); }
+  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+.hero-rings circle {
+  fill: none;
+  stroke: var(--sage);
+  stroke-dasharray: 2200;
+  stroke-dashoffset: 2200;
+  animation: drawRing 2.4s ease forwards;
+}
+.hero-rings circle:nth-child(1) { stroke-opacity: 0.08; animation-delay: 0.4s; }
+.hero-rings circle:nth-child(2) { stroke-opacity: 0.06; animation-delay: 0.6s; }
+.hero-rings circle:nth-child(3) { stroke-opacity: 0.05; animation-delay: 0.8s; }
+.hero-rings circle:nth-child(4) { stroke-opacity: 0.04; animation-delay: 1.0s; }
+.hero-rings circle:nth-child(5) { stroke-opacity: 0.03; animation-delay: 1.2s; }
+@keyframes drawRing {
+  to { stroke-dashoffset: 0; }
+}
+
+.hero-content {
+  position: relative; z-index: 2;
+  max-width: 680px;
+}
+.hero-eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeUp 0.7s ease forwards 0.2s;
+}
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(2.8rem, 6vw, 5rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--parchment);
+  margin-bottom: 28px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease forwards 0.4s;
+}
+.hero h1 em {
+  font-style: normal;
+  color: var(--gold);
+}
+.hero-sub {
+  font-size: 1.05rem;
+  color: var(--sage-lt);
+  line-height: 1.7;
+  max-width: 480px;
+  margin-bottom: 44px;
+  opacity: 0;
+  animation: fadeUp 0.8s ease forwards 0.6s;
+}
+.hero-actions {
+  display: flex; gap: 14px; flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeUp 0.8s ease forwards 0.8s;
+}
+.btn-primary {
+  padding: 14px 30px;
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.9rem;
+  border-radius: var(--r);
+  transition: background 0.2s, transform 0.15s;
+}
+.btn-primary:hover { background: var(--gold-lt); transform: translateY(-2px); }
+.btn-ghost {
+  padding: 14px 30px;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--parchment);
+  font-weight: 500;
+  font-size: 0.9rem;
+  border-radius: var(--r);
+  transition: border-color 0.2s, background 0.2s;
+}
+.btn-ghost:hover { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.05); }
+
+.hero-stat {
+  position: absolute; bottom: 48px; right: clamp(20px, 5vw, 72px);
+  text-align: right;
+  opacity: 0;
+  animation: fadeUp 0.8s ease forwards 1s;
+}
+.hero-stat .big { font-family: var(--serif); font-size: 3rem; color: var(--gold); line-height: 1; }
+.hero-stat .label { font-size: 0.8rem; color: var(--mute); max-width: 180px; margin-left: auto; margin-top: 4px; line-height: 1.4; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Intro band ── */
+.intro {
+  background: var(--parchment);
+  padding: 96px clamp(20px, 5vw, 72px);
+}
+.intro-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start;
+}
+.intro-left {}
+.section-kicker {
+  font-size: 0.7rem; font-weight: 600; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--sage); margin-bottom: 18px;
+}
+.intro-left h2 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-bottom: 24px;
+}
+.intro-left p { color: #4a5c4c; line-height: 1.75; margin-bottom: 16px; }
+.intro-left a {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-weight: 600; font-size: 0.875rem;
+  color: var(--ink); margin-top: 8px;
+  border-bottom: 1px solid var(--gold);
+  padding-bottom: 2px;
+}
+.intro-left a:hover { color: var(--ink-mid); }
+.intro-right {
+  display: flex; flex-direction: column; gap: 2px;
+  padding-top: 8px;
+}
+.pillar {
+  border-top: 1px solid var(--border-dk);
+  padding: 22px 0;
+}
+.pillar:last-child { border-bottom: 1px solid var(--border-dk); }
+.pillar-title {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.pillar p { font-size: 0.9rem; color: #5a6e5c; line-height: 1.65; }
+
+/* ── Services ── */
+.services {
+  background: var(--ink);
+  padding: 96px clamp(20px, 5vw, 72px);
+}
+.services-inner { max-width: 1100px; margin: 0 auto; }
+.services-header {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-bottom: 56px; flex-wrap: wrap; gap: 20px;
+}
+.services-header h2 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--parchment);
+  max-width: 480px;
+}
+.services-header .section-kicker { color: var(--gold); }
+.services-header a {
+  font-size: 0.875rem; font-weight: 500;
+  color: var(--sage-lt);
+  border-bottom: 1px solid rgba(122,158,126,0.4);
+  padding-bottom: 2px;
+  white-space: nowrap;
+}
+.services-header a:hover { color: var(--parchment); }
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.service-card {
+  background: var(--ink-mid);
+  padding: 36px 30px;
+  transition: background 0.2s;
+}
+.service-card:hover { background: #354f38; }
+.service-icon {
+  width: 40px; height: 40px;
+  border-radius: 8px;
+  background: rgba(201,168,76,0.15);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 20px;
+}
+.service-icon svg { width: 20px; height: 20px; }
+.service-card h3 {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  color: var(--parchment);
+  margin-bottom: 10px;
+}
+.service-card p { font-size: 0.875rem; color: var(--mute); line-height: 1.65; }
+
+/* ── Process ── */
+.process {
+  background: var(--cream);
+  padding: 96px clamp(20px, 5vw, 72px);
+}
+.process-inner { max-width: 1100px; margin: 0 auto; }
+.process-top { margin-bottom: 64px; }
+.process-top h2 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-top: 14px;
+}
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0; }
+.step {
+  padding: 36px 32px;
+  border-left: 1px solid var(--border-dk);
+  position: relative;
+}
+.step:first-child { border-left: none; }
+.step-num {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+  color: var(--gold); margin-bottom: 18px;
+}
+.step h3 {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+.step p { font-size: 0.875rem; color: #5a6e5c; line-height: 1.65; }
+
+/* ── Who we serve ── */
+.serve {
+  background: var(--parchment);
+  padding: 96px clamp(20px, 5vw, 72px);
+}
+.serve-inner { max-width: 1100px; margin: 0 auto; }
+.serve-header { margin-bottom: 56px; }
+.serve-header h2 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin-top: 14px;
+  max-width: 540px;
+}
+.serve-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+.serve-card {
+  background: var(--cream);
+  border: 1px solid var(--border-dk);
+  border-radius: var(--r-lg);
+  padding: 32px 28px;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.serve-card:hover { box-shadow: 0 8px 32px rgba(28,43,30,0.1); transform: translateY(-3px); }
+.serve-card h3 {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+.serve-card p { font-size: 0.875rem; color: #5a6e5c; line-height: 1.65; }
+
+/* ── Testimonial ── */
+.testimonial {
+  background: var(--ink);
+  padding: 96px clamp(20px, 5vw, 72px);
+}
+.testimonial-inner {
+  max-width: 800px; margin: 0 auto; text-align: center;
+}
+.stars { color: var(--gold); font-size: 1.2rem; letter-spacing: 3px; margin-bottom: 36px; }
+.quote-mark {
+  font-family: var(--serif);
+  font-size: 5rem; line-height: 0.6;
+  color: var(--gold); opacity: 0.4;
+  margin-bottom: 12px;
+}
+blockquote {
+  font-family: var(--serif);
+  font-size: clamp(1.25rem, 2.5vw, 1.75rem);
+  color: var(--parchment);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  font-style: italic;
+  margin-bottom: 32px;
+}
+.cite { font-size: 0.875rem; color: var(--mute); }
+.cite strong { color: var(--sage-lt); font-weight: 600; }
+.testi-nav {
+  display: flex; justify-content: center; gap: 10px; margin-top: 48px;
+}
+.testi-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--border);
+  transition: background 0.2s;
+}
+.testi-dot.active { background: var(--gold); }
+
+/* ── Partners ── */
+.partners {
+  background: var(--parchment);
+  padding: 72px clamp(20px, 5vw, 72px);
+  border-top: 1px solid var(--border-dk);
+}
+.partners-inner { max-width: 1100px; margin: 0 auto; }
+.partners p {
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--mute); margin-bottom: 36px; text-align: center;
+}
+.partners-logos {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 12px;
+}
+.partner-pill {
+  padding: 10px 24px;
+  border: 1px solid var(--border-dk);
+  border-radius: 40px;
+  font-size: 0.8rem; font-weight: 600;
+  color: #5a6e5c;
+  background: var(--cream);
+  white-space: nowrap;
+}
+
+/* ── Contact ── */
+.contact {
+  background: var(--ink);
+  padding: 96px clamp(20px, 5vw, 72px);
+}
+.contact-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start;
+}
+.contact-left .section-kicker { color: var(--gold); }
+.contact-left h2 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  letter-spacing: -0.02em;
+  color: var(--parchment);
+  margin-top: 14px;
+  margin-bottom: 20px;
+}
+.contact-left p { color: var(--mute); line-height: 1.75; margin-bottom: 36px; font-size: 0.95rem; }
+.trust-list { display: flex; flex-direction: column; gap: 12px; }
+.trust-item {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 0.875rem; color: var(--sage-lt);
+}
+.trust-item::before {
+  content: '';
+  width: 18px; height: 18px; flex-shrink: 0;
+  border-radius: 50%;
+  background: rgba(122,158,126,0.2);
+  border: 1px solid var(--sage);
+  display: flex; align-items: center; justify-content: center;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2 6l3 3 5-5' stroke='%237A9E7E' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: center;
+}
+
+.contact-form { display: flex; flex-direction: column; gap: 16px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.04em; color: var(--sage-lt); text-transform: uppercase; }
+.field input, .field textarea, .field select {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 14px;
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  color: var(--parchment);
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+  width: 100%;
+}
+.field input::placeholder, .field textarea::placeholder { color: #5a7060; }
+.field input:focus, .field textarea:focus {
+  border-color: var(--sage);
+  background: rgba(255,255,255,0.08);
+}
+.field textarea { resize: vertical; min-height: 120px; }
+.form-submit {
+  padding: 15px 30px;
+  background: var(--gold);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.9rem;
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s;
+  align-self: flex-start;
+}
+.form-submit:hover { background: var(--gold-lt); transform: translateY(-2px); }
+
+/* ── CTA Banner ── */
+.cta-band {
+  background: var(--gold);
+  padding: 72px clamp(20px, 5vw, 72px);
+  text-align: center;
+}
+.cta-band h2 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 4vw, 3rem);
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  margin-bottom: 24px;
+}
+.cta-band p { color: rgba(28,43,30,0.7); font-size: 1rem; margin-bottom: 36px; max-width: 480px; margin-inline: auto; }
+.btn-dark {
+  display: inline-block;
+  padding: 15px 36px;
+  background: var(--ink);
+  color: var(--parchment);
+  font-weight: 600; font-size: 0.9rem;
+  border-radius: var(--r);
+  transition: background 0.2s, transform 0.15s;
+}
+.btn-dark:hover { background: var(--ink-mid); transform: translateY(-2px); }
+
+/* ── Footer ── */
+footer {
+  background: var(--ink);
+  border-top: 1px solid var(--border);
+  padding: 64px clamp(20px, 5vw, 72px) 32px;
+}
+.footer-inner { max-width: 1100px; margin: 0 auto; }
+.footer-top {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, 1fr);
+  gap: 48px;
+  padding-bottom: 48px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 32px;
+}
+.footer-brand .nav-logo { font-size: 1.5rem; margin-bottom: 14px; display: block; }
+.footer-brand p { font-size: 0.85rem; color: var(--mute); line-height: 1.7; max-width: 240px; }
+.footer-col h4 {
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--sage-lt);
+  margin-bottom: 16px;
+}
+.footer-col li { margin-bottom: 10px; }
+.footer-col a { font-size: 0.875rem; color: var(--mute); transition: color 0.2s; }
+.footer-col a:hover { color: var(--parchment); }
+.footer-bottom {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+}
+.footer-bottom p { font-size: 0.8rem; color: #4a5e4c; }
+.footer-links { display: flex; gap: 20px; }
+.footer-links a { font-size: 0.8rem; color: #4a5e4c; transition: color 0.2s; }
+.footer-links a:hover { color: var(--mute); }
+
+/* ── Scroll reveal ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.65s ease, transform 0.65s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Responsive ── */
+@media (max-width: 768px) {
+  .nav-links { display: none; }
+  .nav-hamburger { display: flex; }
+  .nav-cta { display: none; }
+
+  .hero { min-height: 100svh; padding-top: 90px; }
+  .hero-rings { left: 50%; opacity: 0.5; }
+  .hero-stat { position: static; text-align: left; margin-top: 48px; }
+
+  .intro-inner { grid-template-columns: 1fr; gap: 48px; }
+  .steps { grid-template-columns: 1fr; }
+  .step { border-left: none; border-top: 1px solid var(--border-dk); }
+  .step:first-child { border-top: none; }
+
+  .serve-grid { grid-template-columns: 1fr; }
+  .contact-inner { grid-template-columns: 1fr; gap: 48px; }
+  .form-row { grid-template-columns: 1fr; }
+
+  .footer-top { grid-template-columns: 1fr 1fr; }
+  .footer-brand { grid-column: 1 / -1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-rings, .hero-rings circle, .hero h1, .hero-eyebrow, .hero-sub,
+  .hero-actions, .hero-stat { animation: none; opacity: 1; transform: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* ── Design System Section ── */
+.ds-section {
+  background: var(--cream);
+  padding: 96px clamp(20px, 5vw, 72px);
+}
+.ds-inner { max-width: 1100px; margin: 0 auto; }
+.ds-section h2 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 14px 0 48px;
+}
+.ds-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 32px;
+  margin-bottom: 64px;
+}
+.ds-card {
+  background: #fff;
+  border: 1px solid var(--border-dk);
+  border-radius: var(--r-lg);
+  padding: 28px;
+}
+.ds-card-title {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--sage);
+  margin-bottom: 16px;
+}
+.ds-card h4 {
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.ds-card p { font-size: 0.875rem; color: #5a6e5c; line-height: 1.65; }
+
+/* Colour swatches */
+.swatches { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.swatch {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+.swatch-block {
+  width: 48px; height: 48px;
+  border-radius: 8px;
+  border: 1px solid rgba(0,0,0,0.06);
+}
+.swatch span { font-size: 0.68rem; color: #5a6e5c; text-align: center; line-height: 1.3; }
+
+/* Spacing tokens */
+.spacing-row { display: flex; align-items: flex-end; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+.sp-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sp-bar { background: var(--sage-lt); border-radius: 3px; width: 24px; }
+.sp-label { font-size: 0.68rem; color: #5a6e5c; }
+
+/* Type scale */
+.type-scale { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.type-row { display: flex; align-items: baseline; gap: 14px; border-bottom: 1px solid var(--border-dk); padding-bottom: 10px; }
+.type-tag { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); min-width: 52px; }
+.type-sample { color: var(--ink); line-height: 1.2; }
+
+/* Border radius tokens */
+.radius-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 16px; align-items: flex-end; }
+.r-item { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.r-box { width: 44px; height: 44px; border: 2px solid var(--sage); background: rgba(122,158,126,0.1); }
+.r-label { font-size: 0.68rem; color: #5a6e5c; text-align: center; }
+
+/* Shadow tokens */
+.shadow-row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 20px; }
+.sh-item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.sh-box {
+  width: 64px; height: 48px;
+  background: #fff;
+  border-radius: 8px;
+}
+.sh-label { font-size: 0.68rem; color: #5a6e5c; }
+
+/* ── Component Library ── */
+.components {
+  background: var(--parchment);
+  padding: 96px clamp(20px, 5vw, 72px);
+}
+.components-inner { max-width: 1100px; margin: 0 auto; }
+.components h2 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 14px 0 12px;
+}
+.components > .components-inner > p {
+  color: #5a6e5c; font-size: 0.95rem; margin-bottom: 56px; max-width: 600px;
+}
+.comp-group { margin-bottom: 56px; }
+.comp-group-title {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--gold);
+  border-bottom: 1px solid var(--border-dk);
+  padding-bottom: 10px; margin-bottom: 28px;
+}
+.comp-showcase {
+  display: flex; flex-wrap: wrap; gap: 16px; align-items: center;
+}
+
+/* Live button components */
+.c-btn-primary {
+  padding: 12px 26px; background: var(--gold); color: var(--ink);
+  font-weight: 600; font-size: 0.875rem; border-radius: var(--r);
+  transition: background 0.2s, transform 0.15s; cursor: pointer; border: none; font-family: var(--sans);
+}
+.c-btn-primary:hover { background: var(--gold-lt); transform: translateY(-1px); }
+.c-btn-secondary {
+  padding: 12px 26px; background: transparent; color: var(--ink);
+  font-weight: 500; font-size: 0.875rem; border-radius: var(--r);
+  border: 1.5px solid var(--ink); transition: background 0.2s; cursor: pointer; font-family: var(--sans);
+}
+.c-btn-secondary:hover { background: rgba(28,43,30,0.06); }
+.c-btn-danger {
+  padding: 12px 26px; background: #C0392B; color: #fff;
+  font-weight: 600; font-size: 0.875rem; border-radius: var(--r);
+  border: none; transition: background 0.2s; cursor: pointer; font-family: var(--sans);
+}
+.c-btn-danger:hover { background: #a93226; }
+.c-btn-ghost2 {
+  padding: 12px 26px; background: transparent; color: var(--sage);
+  font-weight: 500; font-size: 0.875rem; border-radius: var(--r);
+  border: 1.5px solid var(--sage); transition: background 0.2s; cursor: pointer; font-family: var(--sans);
+}
+.c-btn-ghost2:hover { background: rgba(122,158,126,0.1); }
+.c-btn-sm {
+  padding: 8px 16px; background: var(--gold); color: var(--ink);
+  font-weight: 600; font-size: 0.78rem; border-radius: var(--r);
+  border: none; cursor: pointer; font-family: var(--sans);
+}
+
+/* Badges */
+.c-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 40px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.badge-success { background: rgba(39,174,96,0.12); color: #1e8449; }
+.badge-warning { background: rgba(243,156,18,0.12); color: #b7770d; }
+.badge-danger  { background: rgba(192,57,43,0.12);  color: #c0392b; }
+.badge-info    { background: rgba(52,152,219,0.12);  color: #1a5276; }
+.badge-neutral { background: rgba(28,43,30,0.08);    color: #4a5c4c; }
+
+/* Input field */
+.c-input {
+  background: #fff; border: 1.5px solid var(--border-dk);
+  border-radius: var(--r); padding: 10px 14px;
+  font-family: var(--sans); font-size: 0.9rem; color: var(--ink);
+  outline: none; transition: border-color 0.2s; width: 240px;
+}
+.c-input:focus { border-color: var(--sage); }
+
+/* Progress bar */
+.progress-wrap { width: 240px; }
+.progress-label { font-size: 0.75rem; font-weight: 600; color: #5a6e5c; margin-bottom: 6px; display: flex; justify-content: space-between; }
+.progress-track { height: 8px; background: rgba(28,43,30,0.1); border-radius: 40px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 40px; background: var(--sage); }
+
+/* Card */
+.c-card {
+  background: #fff;
+  border: 1px solid var(--border-dk);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  max-width: 240px;
+  transition: box-shadow 0.2s, transform 0.2s;
+}
+.c-card:hover { box-shadow: 0 8px 24px rgba(28,43,30,0.1); transform: translateY(-2px); }
+.c-card-title { font-family: var(--serif); font-size: 1rem; color: var(--ink); margin-bottom: 6px; }
+.c-card p { font-size: 0.8rem; color: #5a6e5c; line-height: 1.55; }
+
+/* Toast */
+.c-toast {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--r);
+  font-size: 0.875rem;
+  font-weight: 500;
+  min-width: 240px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+}
+.toast-success { background: #eafaf1; color: #1e8449; border-left: 3px solid #27ae60; }
+.toast-error   { background: #fdedec; color: #c0392b; border-left: 3px solid #e74c3c; }
+.toast-info    { background: #eaf4fb; color: #1a5276; border-left: 3px solid #3498db; }
+
+/* Skeleton */
+.skeleton-card { background: #fff; border: 1px solid var(--border-dk); border-radius: var(--r-lg); padding: 24px; width: 200px; }
+.skeleton-line {
+  height: 12px; border-radius: 6px;
+  background: linear-gradient(90deg, #e8e8e8 25%, #f5f5f5 50%, #e8e8e8 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+  margin-bottom: 10px;
+}
+.skeleton-line:last-child { width: 60%; }
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+.skeleton-img { height: 80px; border-radius: 6px; margin-bottom: 12px;
+  background: linear-gradient(90deg, #e8e8e8 25%, #f5f5f5 50%, #e8e8e8 75%);
+  background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+
+/* Table preview */
+.c-table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.c-table th {
+  text-align: left; padding: 10px 14px;
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--mute); border-bottom: 1px solid var(--border-dk); background: #f7f4ef;
+}
+.c-table td { padding: 12px 14px; border-bottom: 1px solid var(--border-dk); color: var(--ink); }
+.c-table tr:hover td { background: rgba(122,158,126,0.05); }
+
+/* Tabs */
+.c-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border-dk); margin-bottom: 20px; }
+.c-tab {
+  padding: 10px 20px; font-size: 0.875rem; font-weight: 500;
+  color: #5a6e5c; cursor: pointer; border-bottom: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+.c-tab.active { color: var(--ink); border-bottom-color: var(--gold); font-weight: 600; }
+.c-tab:hover:not(.active) { color: var(--ink); }
+
+/* ── State Design ── */
+.states {
+  background: var(--ink);
+  padding: 96px clamp(20px, 5vw, 72px);
+}
+.states-inner { max-width: 1100px; margin: 0 auto; }
+.states h2 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  letter-spacing: -0.02em;
+  color: var(--parchment);
+  margin: 14px 0 12px;
+}
+.states > .states-inner > p { color: var(--mute); font-size: 0.95rem; margin-bottom: 56px; max-width: 600px; }
+.states-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 24px;
+}
+.state-card {
+  background: var(--ink-mid);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 28px;
+}
+.state-label {
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; margin-bottom: 14px;
+}
+.state-label.loading { color: #5dade2; }
+.state-label.empty   { color: var(--mute); }
+.state-label.error   { color: #e74c3c; }
+.state-label.success { color: #27ae60; }
+.state-card h4 { font-family: var(--serif); font-size: 1.05rem; color: var(--parchment); margin-bottom: 8px; }
+.state-card p { font-size: 0.82rem; color: var(--mute); line-height: 1.6; }
+.state-pill {
+  margin-top: 14px;
+  display: inline-block;
+  padding: 5px 14px;
+  border-radius: 40px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.state-pill.loading { background: rgba(93,173,226,0.12); color: #5dade2; }
+.state-pill.empty   { background: rgba(138,158,140,0.12); color: var(--mute); }
+.state-pill.error   { background: rgba(231,76,60,0.12);   color: #e74c3c; }
+.state-pill.success { background: rgba(39,174,96,0.12);   color: #27ae60; }
+
+/* ── AI UX Section ── */
+.ai-ux {
+  background: var(--parchment);
+  padding: 96px clamp(20px, 5vw, 72px);
+}
+.ai-ux-inner { max-width: 1100px; margin: 0 auto; }
+.ai-ux h2 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 14px 0 12px;
+}
+.ai-ux > .ai-ux-inner > p { color: #5a6e5c; font-size: 0.95rem; margin-bottom: 56px; max-width: 600px; }
+.ai-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+@media (max-width: 768px) { .ai-layout { grid-template-columns: 1fr; } }
+
+/* Chat mock */
+.chat-window {
+  background: #fff;
+  border: 1px solid var(--border-dk);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.chat-header {
+  padding: 14px 20px;
+  background: var(--ink);
+  display: flex; align-items: center; gap: 10px;
+}
+.chat-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; font-weight: 700; color: var(--ink);
+}
+.chat-name { font-size: 0.875rem; font-weight: 600; color: var(--parchment); }
+.chat-status { font-size: 0.72rem; color: var(--sage-lt); }
+.chat-body { padding: 20px; display: flex; flex-direction: column; gap: 16px; min-height: 280px; }
+.chat-suggestions {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px;
+}
+.chat-chip {
+  padding: 6px 14px; border-radius: 40px;
+  border: 1px solid var(--border-dk);
+  font-size: 0.75rem; font-weight: 500; color: #5a6e5c;
+  cursor: pointer; transition: background 0.15s;
+}
+.chat-chip:hover { background: rgba(122,158,126,0.1); }
+.chat-msg { display: flex; gap: 10px; }
+.chat-msg.user { flex-direction: row-reverse; }
+.chat-bubble {
+  max-width: 75%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 0.83rem;
+  line-height: 1.55;
+}
+.chat-msg.ai .chat-bubble   { background: #f4f1ea; color: var(--ink); border-radius: 2px 14px 14px 14px; }
+.chat-msg.user .chat-bubble { background: var(--sage); color: #fff; border-radius: 14px 2px 14px 14px; }
+.typing-dots {
+  display: flex; gap: 4px; align-items: center;
+  padding: 10px 14px; background: #f4f1ea;
+  border-radius: 2px 14px 14px 14px; width: fit-content;
+}
+.typing-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--mute);
+  animation: bounce 1.2s infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce {
+  0%, 60%, 100% { transform: translateY(0); }
+  30%           { transform: translateY(-5px); }
+}
+.ai-source-tag {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 10px;
+  background: rgba(201,168,76,0.1);
+  border: 1px solid rgba(201,168,76,0.3);
+  border-radius: 4px;
+  font-size: 0.68rem; font-weight: 600; color: #8a6b1e;
+  margin-top: 6px;
+}
+.chat-actions {
+  display: flex; gap: 8px; flex-wrap: wrap; padding: 14px 20px;
+  border-top: 1px solid var(--border-dk);
+}
+.chat-action-btn {
+  padding: 6px 12px; border-radius: var(--r);
+  border: 1px solid var(--border-dk);
+  font-size: 0.72rem; font-weight: 600; color: #5a6e5c;
+  background: #fff; cursor: pointer; transition: background 0.15s;
+  font-family: var(--sans);
+}
+.chat-action-btn:hover { background: rgba(122,158,126,0.1); }
+.chat-input-row {
+  padding: 14px 20px;
+  border-top: 1px solid var(--border-dk);
+  display: flex; gap: 10px; align-items: center;
+}
+.chat-input {
+  flex: 1; padding: 10px 14px;
+  background: #f4f1ea; border: none; border-radius: 20px;
+  font-family: var(--sans); font-size: 0.875rem; color: var(--ink);
+  outline: none;
+}
+.chat-send {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--sage); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* AI guidelines list */
+.ai-guidelines { display: flex; flex-direction: column; gap: 18px; }
+.ai-rule {
+  display: flex; gap: 16px; align-items: flex-start;
+  padding: 18px 20px;
+  background: #fff;
+  border: 1px solid var(--border-dk);
+  border-radius: var(--r-lg);
+}
+.ai-rule-num {
+  font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em;
+  color: var(--gold); min-width: 28px; padding-top: 2px;
+}
+.ai-rule-body h5 { font-weight: 600; color: var(--ink); font-size: 0.9rem; margin-bottom: 4px; }
+.ai-rule-body p { font-size: 0.8rem; color: #5a6e5c; line-height: 1.55; }
+
+/* ── Responsive & Accessibility ── */
+.resp-access {
+  background: var(--ink);
+  padding: 96px clamp(20px, 5vw, 72px);
+}
+.resp-access-inner { max-width: 1100px; margin: 0 auto; }
+.resp-access h2 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  letter-spacing: -0.02em;
+  color: var(--parchment);
+  margin: 14px 0 48px;
+}
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+@media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } }
+.resp-panel, .access-panel {
+  background: var(--ink-mid);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 32px;
+}
+.panel-heading {
+  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--gold); margin-bottom: 24px;
+}
+.breakpoint-list { display: flex; flex-direction: column; gap: 14px; }
+.bp-row {
+  display: flex; align-items: center; gap: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.bp-row:last-child { border-bottom: none; padding-bottom: 0; }
+.bp-bar {
+  height: 8px; border-radius: 4px;
+  background: linear-gradient(90deg, var(--sage), var(--gold));
+}
+.bp-info { flex: 1; }
+.bp-name { font-size: 0.82rem; font-weight: 600; color: var(--parchment); }
+.bp-detail { font-size: 0.75rem; color: var(--mute); line-height: 1.4; margin-top: 2px; }
+.access-items { display: flex; flex-direction: column; gap: 12px; }
+.access-item {
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.access-dot {
+  width: 20px; height: 20px; flex-shrink: 0;
+  border-radius: 50%; background: rgba(122,158,126,0.2);
+  border: 1px solid var(--sage);
+  display: flex; align-items: center; justify-content: center;
+  margin-top: 2px;
+}
+.access-dot svg { width: 10px; height: 10px; }
+.access-item p { font-size: 0.82rem; color: var(--mute); line-height: 1.55; }
+.access-item strong { color: var(--sage-lt); display: block; font-size: 0.85rem; margin-bottom: 2px; }
+
+/* ── Navigation Blueprint ── */
+.nav-blueprint {
+  background: var(--cream);
+  padding: 96px clamp(20px, 5vw, 72px);
+}
+.nav-blueprint-inner { max-width: 1100px; margin: 0 auto; }
+.nav-blueprint h2 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 14px 0 48px;
+}
+.nav-bp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+.nav-bp-card {
+  background: #fff;
+  border: 1px solid var(--border-dk);
+  border-radius: var(--r-lg);
+  padding: 28px;
+}
+.nav-bp-card h4 { font-family: var(--serif); font-size: 1.1rem; color: var(--ink); margin-bottom: 10px; }
+.nav-bp-card p { font-size: 0.82rem; color: #5a6e5c; line-height: 1.6; margin-bottom: 14px; }
+.nav-bp-rule {
+  font-size: 0.75rem; color: #5a6e5c;
+  border-left: 2px solid var(--gold);
+  padding-left: 10px;
+  margin-bottom: 8px;
+  line-height: 1.5;
+}
+
+/* ── Layout Templates ── */
+.layout-templates {
+  background: var(--parchment);
+  padding: 96px clamp(20px, 5vw, 72px);
+}
+.layout-templates-inner { max-width: 1100px; margin: 0 auto; }
+.layout-templates h2 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 14px 0 48px;
+}
+.tmpl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+.tmpl-card {
+  background: var(--cream);
+  border: 1px solid var(--border-dk);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.tmpl-card-head {
+  background: var(--ink); padding: 14px 18px;
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--gold);
+}
+.tmpl-stack {
+  padding: 18px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.tmpl-row {
+  border-radius: 4px;
+  height: 14px;
+  background: rgba(28,43,30,0.08);
+  display: flex; align-items: center;
+  padding: 0 8px;
+  font-size: 0.6rem; color: #5a6e5c; font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.tmpl-row.header-row { background: rgba(28,43,30,0.14); height: 20px; }
+.tmpl-row.action-row { background: rgba(201,168,76,0.2); }
+.tmpl-row.chart-row  { height: 36px; background: rgba(122,158,126,0.15); }
+.tmpl-row.table-row  { height: 40px; background: rgba(28,43,30,0.05); }
+
+/* ── Forms Standard ── */
+.forms-standard {
+  background: var(--cream);
+  padding: 96px clamp(20px, 5vw, 72px);
+}
+.forms-standard-inner { max-width: 1100px; margin: 0 auto; }
+.forms-standard h2 {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 3.5vw, 2.8rem);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 14px 0 48px;
+}
+.form-demo {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start;
+}
+@media (max-width: 768px) { .form-demo { grid-template-columns: 1fr; } }
+.demo-form-box {
+  background: #fff; border: 1px solid var(--border-dk);
+  border-radius: var(--r-lg); padding: 32px;
+}
+.demo-form-box h4 { font-family: var(--serif); font-size: 1.2rem; color: var(--ink); margin-bottom: 20px; }
+.stepper { display: flex; gap: 0; margin-bottom: 28px; }
+.step-node {
+  display: flex; flex-direction: column; align-items: center; flex: 1;
+}
+.step-circle {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; font-weight: 700;
+  position: relative;
+}
+.step-circle.done   { background: var(--sage); color: #fff; }
+.step-circle.active { background: var(--gold); color: var(--ink); }
+.step-circle.idle   { background: rgba(28,43,30,0.1); color: #5a6e5c; }
+.step-connector {
+  height: 2px; flex: 1; margin-top: 13px;
+  background: rgba(28,43,30,0.1);
+}
+.step-connector.done { background: var(--sage); }
+.step-node-label { font-size: 0.65rem; color: #5a6e5c; margin-top: 6px; text-align: center; }
+.f-group { margin-bottom: 16px; }
+.f-label {
+  font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: #5a6e5c; margin-bottom: 6px; display: flex; gap: 4px;
+}
+.req { color: #e74c3c; }
+.f-input {
+  width: 100%; padding: 10px 14px;
+  border: 1.5px solid var(--border-dk);
+  border-radius: var(--r); font-family: var(--sans); font-size: 0.875rem;
+  color: var(--ink); outline: none; transition: border-color 0.2s;
+  background: #fafafa;
+}
+.f-input:focus { border-color: var(--sage); background: #fff; }
+.f-input.error { border-color: #e74c3c; }
+.f-error { font-size: 0.72rem; color: #e74c3c; margin-top: 5px; }
+.f-hint  { font-size: 0.72rem; color: #5a6e5c; margin-top: 5px; }
+.form-rules-list { display: flex; flex-direction: column; gap: 14px; }
+.form-rule {
+  display: flex; gap: 14px; padding: 14px 16px;
+  background: #fff; border: 1px solid var(--border-dk);
+  border-radius: var(--r);
+}
+.fr-icon {
+  width: 28px; height: 28px; border-radius: 6px;
+  background: rgba(201,168,76,0.12);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 0.9rem;
+}
+.fr-body h5 { font-size: 0.85rem; font-weight: 600; color: var(--ink); margin-bottom: 3px; }
+.fr-body p { font-size: 0.78rem; color: #5a6e5c; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <span class="nav-logo">Design<span>Plan</span></span>
+  <ul class="nav-links">
+    <li><a href="#services">Palette & Type</a></li>
+    <li><a href="#process">Layout</a></li>
+    <li><a href="#design-system">Design System</a></li>
+    <li><a href="#components">Components</a></li>
+    <li><a href="#ai-ux">AI UX</a></li>
+    <li><a href="#contact">Decisions</a></li>
+  </ul>
+  <a href="#design-system" class="nav-cta">Full blueprint</a>
+  <button class="nav-hamburger" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <!-- Growth rings SVG signature -->
+  <svg class="hero-rings" viewBox="0 0 700 700" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <circle cx="350" cy="350" r="80"  stroke-width="1"/>
+    <circle cx="350" cy="350" r="150" stroke-width="1"/>
+    <circle cx="350" cy="350" r="220" stroke-width="1"/>
+    <circle cx="350" cy="350" r="295" stroke-width="1"/>
+    <circle cx="350" cy="350" r="340" stroke-width="1"/>
+  </svg>
+
+  <div class="hero-content">
+    <span class="hero-eyebrow">CauseHouse — Landing Page Design Plan</span>
+    <h1>Designed from the<br><em>brief outward.</em></h1>
+    <p class="hero-sub">A fresh landing page inspired by causehouse.co — built on a deliberate token system, an original palette, and one signature element that earns its place. Every decision documented below.</p>
+    <div class="hero-actions">
+      <a href="#services" class="btn-primary">See palette & type</a>
+      <a href="#process" class="btn-ghost">See layout plan</a>
+    </div>
+  </div>
+
+  <div class="hero-stat">
+    <div class="big">38</div>
+    <div class="label">design decisions across system, components & AI UX</div>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section class="intro" id="about">
+  <div class="intro-inner">
+    <div class="intro-left reveal">
+      <div class="section-kicker">Token System</div>
+      <h2>Palette built for mission, not for templates.</h2>
+      <p>The original site uses a dark background with green tones — a reasonable starting point for a nature-adjacent nonprofit agency. The goal here was to keep that world but escape the three AI-default palettes: warm cream + terracotta, acid-green on near-black, and broadsheet hairline layouts.</p>
+      <p>The result is a forest ink base with warm parchment for light sections and a muted gold accent — grounded, editorial, and specific to the brief without looking borrowed.</p>
+      <a href="#process">See layout decisions →</a>
+    </div>
+    <div class="intro-right reveal">
+      <div class="pillar">
+        <div class="pillar-title">#1C2B1E — Deep Forest Ink</div>
+        <p>Page base and primary dark surface. Dark enough to feel premium, green enough to stay on-brief without being literal about it.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-title">#C9A84C — Muted Gold</div>
+        <p>Primary accent — used for CTAs, eyebrows, and the split headline. Gold rather than green avoids the obvious and gives the page warmth and authority.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-title">#7A9E7E — Sage</div>
+        <p>Secondary accent for subdued highlights, borders, and the growth-ring SVG. Supports the brief's organic theme without competing with gold.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section class="services" id="services">
+  <div class="services-inner">
+    <div class="services-header reveal">
+      <div>
+        <div class="section-kicker">Typography</div>
+        <h2>Type that carries the personality of the page.</h2>
+      </div>
+      <a href="#process">See layout →</a>
+    </div>
+    <div class="services-grid reveal">
+      <div class="service-card">
+        <div class="service-icon">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 16L10 4l6 12M7 11h6" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3>DM Serif Display — Headlines</h3>
+        <p>Elegant, editorial, and mission-appropriate. Used with restraint at large sizes only — hero, section headers, testimonial quotes. Never for body copy.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 6h10M5 10h10M5 14h6" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>Inter — Body & UI</h3>
+        <p>Clean, neutral, highly legible at small sizes. Handles nav, labels, paragraphs, and form fields. Weights 300–600 only — nothing heavier on a dark background.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="5" width="14" height="3" rx="1" stroke="#C9A84C" stroke-width="1.5"/>
+            <rect x="3" y="12" width="9" height="3" rx="1" stroke="#C9A84C" stroke-width="1.5"/>
+          </svg>
+        </div>
+        <h3>Type scale — deliberate sizing</h3>
+        <p>Hero h1 clamps from 2.8rem to 5rem. Section headers from 2rem to 2.8rem. Body at 1rem/1.6 line-height. Eyebrows at 0.7rem with 0.14em tracking — always uppercase, always in the accent colour.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M10 4v12M4 10h12" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>Split headline — the aesthetic risk</h3>
+        <p>"Build the house" renders in parchment. "your mission grows in." renders in gold via an &lt;em&gt; tag unstyled to italic. One line, two colours, zero extra markup.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="10" cy="10" r="7" stroke="#C9A84C" stroke-width="1.5"/>
+            <path d="M10 7v3l2 2" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>Italic used structurally</h3>
+        <p>DM Serif Display's italic cut is distinct enough to carry the gold headline split. Italic is reserved for that one moment — not scattered through body copy where it dilutes the effect.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">
+          <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 6h14M3 10h10M3 14h7" stroke="#C9A84C" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>Letter-spacing as signal</h3>
+        <p>Eyebrow labels use 0.12–0.14em tracking to signal "category" vs content. Body text uses 0 tracking. Display headlines use -0.02em to tighten up at large sizes and feel intentional, not loose.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process" id="process">
+  <div class="process-inner">
+    <div class="process-top reveal">
+      <div class="section-kicker">Layout Plan</div>
+      <h2>Structure as information, not decoration.</h2>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-num">BAND 01</div>
+        <h3>Full-width dark hero</h3>
+        <p>100vh dark section with the growth-ring SVG, split headline, and hero stat bottom-right. Sets the tone immediately — confident, editorial, mission-focused.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">BAND 02</div>
+        <h3>Alternating light / dark bands</h3>
+        <p>Parchment → ink → cream → parchment → ink — sections alternate deliberately so each feels like a fresh room, not one long scroll of sameness.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">BAND 03</div>
+        <h3>Two-column intro, then grids</h3>
+        <p>The intro uses a 1fr / 1fr split: editorial text left, scannable pillar list right. Services and "who we serve" switch to auto-fit grids to let cards breathe equally.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-num">BAND 04</div>
+        <h3>Process uses vertical borders, not numbers</h3>
+        <p>Steps are separated by a left border rule rather than large numbered markers — because border = division, which is structurally true. Numbers would imply strict sequence, which the process doesn't require.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO WE SERVE -->
+<section class="serve" id="serve">
+  <div class="serve-inner">
+    <div class="serve-header reveal">
+      <div class="section-kicker">Signature Element</div>
+      <h2>The one thing this page will be remembered by.</h2>
+    </div>
+    <div class="serve-grid">
+      <div class="serve-card reveal">
+        <h3>Growth rings — the SVG behind the hero</h3>
+        <p>Five concentric circles drawn with stroke-dashoffset animation on page load, staggered 200ms apart. They reference tree rings — growth, time, organic expansion — which connects to both "house" and the nonprofit growth theme without being literal.</p>
+      </div>
+      <div class="serve-card reveal">
+        <h3>Why an SVG, not a background image</h3>
+        <p>SVG rings animate from zero — you see them draw in as the page loads. A static background image would just sit there. The motion is the signature. It draws the eye to the right half of the screen, pushing the headline left, creating compositional tension without extra layout work.</p>
+      </div>
+      <div class="serve-card reveal">
+        <h3>Restrained, not scattered</h3>
+        <p>The rings run once, then still completely. No loop, no pulse, no ambient glow. The design principle here is: one orchestrated moment lands harder than a page that keeps moving. After the rings finish, the page is completely still and the content does the work.</p>
+      </div>
+      <div class="serve-card reveal">
+        <h3>Reduced motion respected</h3>
+        <p>Under <code>prefers-reduced-motion: reduce</code>, the rings don't animate — they appear immediately at full opacity. No content is hidden, no layout shifts. The signature degrades gracefully without removing itself entirely.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DESIGN SYSTEM -->
+<section class="ds-section" id="design-system">
+  <div class="ds-inner">
+    <div class="section-kicker reveal">Design System</div>
+    <h2 class="reveal">Tokens that govern every pixel.</h2>
+
+    <div class="ds-grid">
+      <!-- Colour Palette -->
+      <div class="ds-card reveal">
+        <div class="ds-card-title">Colour Palette</div>
+        <h4>13 named tokens, zero magic numbers</h4>
+        <p>Every colour in the UI references a token — never a raw hex outside of the token map. Dark mode flips the surface tokens only.</p>
+        <div class="swatches">
+          <div class="swatch"><div class="swatch-block" style="background:#1C2B1E"></div><span>Ink<br>#1C2B1E</span></div>
+          <div class="swatch"><div class="swatch-block" style="background:#2E4231"></div><span>Ink-Mid<br>#2E4231</span></div>
+          <div class="swatch"><div class="swatch-block" style="background:#F0EBE0"></div><span>Parchment<br>#F0EBE0</span></div>
+          <div class="swatch"><div class="swatch-block" style="background:#FAF7F2"></div><span>Cream<br>#FAF7F2</span></div>
+          <div class="swatch"><div class="swatch-block" style="background:#C9A84C"></div><span>Gold<br>#C9A84C</span></div>
+          <div class="swatch"><div class="swatch-block" style="background:#7A9E7E"></div><span>Sage<br>#7A9E7E</span></div>
+          <div class="swatch"><div class="swatch-block" style="background:#27AE60"></div><span>Success<br>#27AE60</span></div>
+          <div class="swatch"><div class="swatch-block" style="background:#F39C12"></div><span>Warning<br>#F39C12</span></div>
+          <div class="swatch"><div class="swatch-block" style="background:#E74C3C"></div><span>Danger<br>#E74C3C</span></div>
+          <div class="swatch"><div class="swatch-block" style="background:#3498DB"></div><span>Info<br>#3498DB</span></div>
+        </div>
+      </div>
+
+      <!-- Typography Scale -->
+      <div class="ds-card reveal">
+        <div class="ds-card-title">Typography Scale</div>
+        <h4>Two faces, six sizes, consistent rhythm</h4>
+        <p>DM Serif Display for display only. Inter for everything functional. Line heights and letter-spacing fixed per role.</p>
+        <div class="type-scale">
+          <div class="type-row"><span class="type-tag">H1</span><span class="type-sample" style="font-family:'DM Serif Display',serif;font-size:1.8rem;letter-spacing:-0.02em">Heading One</span></div>
+          <div class="type-row"><span class="type-tag">H2</span><span class="type-sample" style="font-family:'DM Serif Display',serif;font-size:1.35rem;letter-spacing:-0.01em">Heading Two</span></div>
+          <div class="type-row"><span class="type-tag">H3</span><span class="type-sample" style="font-family:'DM Serif Display',serif;font-size:1.1rem">Heading Three</span></div>
+          <div class="type-row"><span class="type-tag">Body</span><span class="type-sample" style="font-size:0.95rem">Body text at 1rem / 1.6lh</span></div>
+          <div class="type-row"><span class="type-tag">Small</span><span class="type-sample" style="font-size:0.8rem;color:#5a6e5c">Small / caption text</span></div>
+          <div class="type-row"><span class="type-tag">Label</span><span class="type-sample" style="font-size:0.68rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#7A9E7E">EYEBROW LABEL</span></div>
+        </div>
+      </div>
+
+      <!-- Spacing -->
+      <div class="ds-card reveal">
+        <div class="ds-card-title">Spacing System</div>
+        <h4>8px base unit — everything multiples</h4>
+        <p>All padding, margin, and gap values snap to the 8px grid. Exceptions only at 4px for tight internal component spacing.</p>
+        <div class="spacing-row">
+          <div class="sp-item"><div class="sp-bar" style="height:4px"></div><span class="sp-label">4px</span></div>
+          <div class="sp-item"><div class="sp-bar" style="height:8px"></div><span class="sp-label">8px</span></div>
+          <div class="sp-item"><div class="sp-bar" style="height:16px"></div><span class="sp-label">16px</span></div>
+          <div class="sp-item"><div class="sp-bar" style="height:24px"></div><span class="sp-label">24px</span></div>
+          <div class="sp-item"><div class="sp-bar" style="height:32px"></div><span class="sp-label">32px</span></div>
+          <div class="sp-item"><div class="sp-bar" style="height:48px"></div><span class="sp-label">48px</span></div>
+          <div class="sp-item"><div class="sp-bar" style="height:64px"></div><span class="sp-label">64px</span></div>
+          <div class="sp-item"><div class="sp-bar" style="height:96px"></div><span class="sp-label">96px</span></div>
+        </div>
+      </div>
+
+      <!-- Border Radius -->
+      <div class="ds-card reveal">
+        <div class="ds-card-title">Border Radius</div>
+        <h4>Consistent rounding across all surfaces</h4>
+        <p>Never eyeballed — always one of four defined radii. Buttons and inputs match; cards and modals match. Tables stay square.</p>
+        <div class="radius-row">
+          <div class="r-item"><div class="r-box" style="border-radius:0"></div><span class="r-label">0<br>Tables</span></div>
+          <div class="r-item"><div class="r-box" style="border-radius:4px"></div><span class="r-label">4px<br>Chips</span></div>
+          <div class="r-item"><div class="r-box" style="border-radius:6px"></div><span class="r-label">6px<br>Buttons</span></div>
+          <div class="r-item"><div class="r-box" style="border-radius:12px"></div><span class="r-label">12px<br>Cards</span></div>
+          <div class="r-item"><div class="r-box" style="border-radius:50%"></div><span class="r-label">50%<br>Avatars</span></div>
+        </div>
+      </div>
+
+      <!-- Shadows -->
+      <div class="ds-card reveal">
+        <div class="ds-card-title">Shadows</div>
+        <h4>Elevation signals depth, not decoration</h4>
+        <p>Four levels, each with a defined use case. No decorative drop shadows on flat elements — shadow indicates interactive or elevated state only.</p>
+        <div class="shadow-row">
+          <div class="sh-item"><div class="sh-box" style="box-shadow:0 1px 4px rgba(0,0,0,0.06)"></div><span class="sh-label">Base</span></div>
+          <div class="sh-item"><div class="sh-box" style="box-shadow:0 4px 12px rgba(0,0,0,0.1)"></div><span class="sh-label">Card</span></div>
+          <div class="sh-item"><div class="sh-box" style="box-shadow:0 8px 24px rgba(0,0,0,0.14)"></div><span class="sh-label">Hover</span></div>
+          <div class="sh-item"><div class="sh-box" style="box-shadow:0 16px 48px rgba(0,0,0,0.18)"></div><span class="sh-label">Modal</span></div>
+        </div>
+      </div>
+
+      <!-- Icons -->
+      <div class="ds-card reveal">
+        <div class="ds-card-title">Icon Library</div>
+        <h4>Lucide Icons — 20×20 at 1.5px stroke</h4>
+        <p>One library, one size per context. 20px for UI, 16px for inline text, 24px for feature icons. Never mix fill and stroke icons in the same context.</p>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:16px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A9E7E" stroke-width="1.5" stroke-linecap="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A9E7E" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A9E7E" stroke-width="1.5" stroke-linecap="round"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A9E7E" stroke-width="1.5" stroke-linecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A9E7E" stroke-width="1.5" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A9E7E" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A9E7E" stroke-width="1.5" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.18 19.79 19.79 0 01.06 4.73 2 2 0 012.03 2.6h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.91 9.91a16 16 0 006.18 6.18l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7A9E7E" stroke-width="1.5" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NAVIGATION BLUEPRINT -->
+<section class="nav-blueprint" id="nav-blueprint">
+  <div class="nav-blueprint-inner">
+    <div class="section-kicker reveal">Navigation Rules</div>
+    <h2 class="reveal">Behaviour rules, not just visual structure.</h2>
+    <div class="nav-bp-grid">
+      <div class="nav-bp-card reveal">
+        <h4>Sidebar — App Shell</h4>
+        <p>The primary nav surface for the authenticated app. Never disappears — collapses to icon rail on ≤1024px.</p>
+        <div class="nav-bp-rule">Expanded: 240px wide — icon + label</div>
+        <div class="nav-bp-rule">Collapsed: 64px — icon only, label in tooltip</div>
+        <div class="nav-bp-rule">Mobile: off-canvas drawer, 280px, overlay backdrop</div>
+        <div class="nav-bp-rule">Active item: gold left border, sage background tint</div>
+      </div>
+      <div class="nav-bp-card reveal">
+        <h4>Topbar</h4>
+        <p>Contextual to the current page. Never duplicates sidebar items. Holds page-level actions only.</p>
+        <div class="nav-bp-rule">Left: page title + breadcrumb</div>
+        <div class="nav-bp-rule">Right: notifications bell, avatar, global search</div>
+        <div class="nav-bp-rule">Height: 64px fixed, never collapses</div>
+        <div class="nav-bp-rule">Search: expands to full-width input on focus</div>
+      </div>
+      <div class="nav-bp-card reveal">
+        <h4>Breadcrumbs</h4>
+        <p>Required on all pages deeper than level 1. Shows full path from root. Truncates middle items with ellipsis beyond 4 levels.</p>
+        <div class="nav-bp-rule">Format: Dashboard / Module / Page</div>
+        <div class="nav-bp-rule">Separator: chevron, not slash</div>
+        <div class="nav-bp-rule">Last crumb: not a link, truncated at 24ch</div>
+      </div>
+      <div class="nav-bp-card reveal">
+        <h4>Role-based visibility</h4>
+        <p>Nav items render conditionally by role. Hidden items leave no gap — the sidebar reflows cleanly.</p>
+        <div class="nav-bp-rule">Admin: full sidebar + admin panel link</div>
+        <div class="nav-bp-rule">CSR Manager: hides admin panel, user management</div>
+        <div class="nav-bp-rule">Employee: read-only modules only</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LAYOUT TEMPLATES -->
+<section class="layout-templates" id="layout-templates">
+  <div class="layout-templates-inner">
+    <div class="section-kicker reveal">Layout Templates</div>
+    <h2 class="reveal">Four page shells, every screen inherits one.</h2>
+    <div class="tmpl-grid">
+      <div class="tmpl-card reveal">
+        <div class="tmpl-card-head">Dashboard</div>
+        <div class="tmpl-stack">
+          <div class="tmpl-row header-row">Page title + primary action</div>
+          <div class="tmpl-row">KPI summary cards (4-col)</div>
+          <div class="tmpl-row chart-row">Charts row</div>
+          <div class="tmpl-row table-row">Data table + filters</div>
+          <div class="tmpl-row">Recent activity feed</div>
+        </div>
+      </div>
+      <div class="tmpl-card reveal">
+        <div class="tmpl-card-head">Management / List</div>
+        <div class="tmpl-stack">
+          <div class="tmpl-row header-row">Title + Create button</div>
+          <div class="tmpl-row">Search + filter bar</div>
+          <div class="tmpl-row">Active filter chips</div>
+          <div class="tmpl-row table-row">Sortable data table</div>
+          <div class="tmpl-row action-row">Pagination controls</div>
+        </div>
+      </div>
+      <div class="tmpl-card reveal">
+        <div class="tmpl-card-head">Form / Wizard</div>
+        <div class="tmpl-stack">
+          <div class="tmpl-row header-row">Step progress indicator</div>
+          <div class="tmpl-row">Section header + hint</div>
+          <div class="tmpl-row">Input fields group</div>
+          <div class="tmpl-row">Inline validation</div>
+          <div class="tmpl-row action-row">Back / Save / Continue</div>
+        </div>
+      </div>
+      <div class="tmpl-card reveal">
+        <div class="tmpl-card-head">Detail / Profile</div>
+        <div class="tmpl-stack">
+          <div class="tmpl-row header-row">Overview header + actions</div>
+          <div class="tmpl-row">Key metric cards</div>
+          <div class="tmpl-row">Tab navigation</div>
+          <div class="tmpl-row table-row">Tab content area</div>
+          <div class="tmpl-row">Related items</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPONENT LIBRARY -->
+<section class="components" id="components">
+  <div class="components-inner">
+    <div class="section-kicker reveal">Component Library</div>
+    <h2 class="reveal">Every page is assembled from these atoms.</h2>
+    <p class="reveal">Live examples of the reusable components — hover states, variants, and interaction patterns included.</p>
+
+    <!-- Buttons -->
+    <div class="comp-group reveal">
+      <div class="comp-group-title">Buttons — 4 variants + size scale</div>
+      <div class="comp-showcase">
+        <button class="c-btn-primary">Primary action</button>
+        <button class="c-btn-secondary">Secondary</button>
+        <button class="c-btn-ghost2">Sage ghost</button>
+        <button class="c-btn-danger">Destructive</button>
+        <button class="c-btn-sm">Small</button>
+      </div>
+    </div>
+
+    <!-- Badges -->
+    <div class="comp-group reveal">
+      <div class="comp-group-title">Badges — semantic status signals</div>
+      <div class="comp-showcase">
+        <span class="c-badge badge-success">Compliant</span>
+        <span class="c-badge badge-warning">In review</span>
+        <span class="c-badge badge-danger">Overdue</span>
+        <span class="c-badge badge-info">Pending</span>
+        <span class="c-badge badge-neutral">Draft</span>
+      </div>
+    </div>
+
+    <!-- Inputs -->
+    <div class="comp-group reveal">
+      <div class="comp-group-title">Inputs & Progress</div>
+      <div class="comp-showcase" style="flex-wrap:wrap;align-items:flex-start;gap:24px">
+        <input class="c-input" type="text" placeholder="Search regulations…" />
+        <div class="progress-wrap">
+          <div class="progress-label"><span>LCA Completion</span><span>68%</span></div>
+          <div class="progress-track"><div class="progress-fill" style="width:68%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs + Table -->
+    <div class="comp-group reveal">
+      <div class="comp-group-title">Tabs & Data Table</div>
+      <div class="c-tabs">
+        <div class="c-tab active">Overview</div>
+        <div class="c-tab">Documents</div>
+        <div class="c-tab">Activity</div>
+        <div class="c-tab">Settings</div>
+      </div>
+      <table class="c-table">
+        <thead>
+          <tr><th>Regulation</th><th>Category</th><th>Status</th><th>Due</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>BIS IS 16646</td><td>Product Safety</td><td><span class="c-badge badge-success">Compliant</span></td><td>Mar 2026</td></tr>
+          <tr><td>SEBI ESG Disclosure</td><td>Reporting</td><td><span class="c-badge badge-warning">In review</span></td><td>Jun 2026</td></tr>
+          <tr><td>Factory Act Audit</td><td>Labour</td><td><span class="c-badge badge-danger">Overdue</span></td><td>Jan 2026</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Cards + Toast + Skeleton -->
+    <div class="comp-group reveal">
+      <div class="comp-group-title">Cards, Toasts & Skeleton Loaders</div>
+      <div class="comp-showcase" style="flex-wrap:wrap;align-items:flex-start;gap:24px">
+        <div class="c-card">
+          <div class="c-card-title">Compliance Score</div>
+          <p>Your organisation scored 84/100 in the last quarterly assessment.</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="c-toast toast-success">✓ Report saved successfully</div>
+          <div class="c-toast toast-error">✕ Upload failed — file too large</div>
+          <div class="c-toast toast-info">ℹ Sync scheduled for midnight</div>
+        </div>
+        <div class="skeleton-card">
+          <div class="skeleton-img"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATE DESIGN -->
+<section class="states" id="states">
+  <div class="states-inner">
+    <div class="section-kicker reveal" style="color:var(--gold)">State Design</div>
+    <h2 class="reveal">Every screen has a loading, empty, error, and success state.</h2>
+    <p class="reveal">States aren't afterthoughts — they're designed up front alongside the populated view. No spinner with no context, no blank page with no instruction.</p>
+    <div class="states-grid">
+      <div class="state-card reveal">
+        <div class="state-label loading">Loading</div>
+        <h4>Skeleton, not spinner</h4>
+        <p>Content-shaped placeholders fill the layout while data fetches. Spinners only for actions, never for page loads. Skeleton cards match the real card's dimensions exactly.</p>
+        <span class="state-pill loading">Skeleton cards</span>
+      </div>
+      <div class="state-card reveal">
+        <div class="state-label empty">Empty</div>
+        <h4>An invitation to act</h4>
+        <p>Empty screens get an illustration, a plain-language explanation of why it's empty, and a primary action button. Never just white space.</p>
+        <span class="state-pill empty">+ Add your first item</span>
+      </div>
+      <div class="state-card reveal">
+        <div class="state-label error">Error</div>
+        <h4>Specific, not apologetic</h4>
+        <p>Errors say what went wrong and how to fix it. "Something went wrong" is never acceptable. Network errors include a Retry button. Validation errors point to the exact field.</p>
+        <span class="state-pill error">Retry ↻</span>
+      </div>
+      <div class="state-card reveal">
+        <div class="state-label success">Success</div>
+        <h4>Confirm, then move on</h4>
+        <p>A toast confirms the action with the same verb as the button: "Publish" → "Published." The toast dismisses after 4s. No modal for success unless the next action is critical.</p>
+        <span class="state-pill success">✓ Published</span>
+      </div>
+      <div class="state-card reveal">
+        <div class="state-label" style="color:#a29bfe">Search — No Result</div>
+        <h4>Guide the user forward</h4>
+        <p>When search returns nothing: show the query, suggest checking spelling, offer to clear filters, or link to a related section. Never a blank results area.</p>
+        <span class="state-pill" style="background:rgba(162,155,254,0.12);color:#a29bfe">Clear filters</span>
+      </div>
+      <div class="state-card reveal">
+        <div class="state-label" style="color:var(--gold)">Confirmation</div>
+        <h4>Every delete needs a dialog</h4>
+        <p>Destructive actions always trigger a modal confirmation with the item name in the message. The confirm button is red. Cancel is default-focused.</p>
+        <span class="state-pill" style="background:rgba(201,168,76,0.12);color:var(--gold)">Delete "Factory Act Audit"?</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AI UX -->
+<section class="ai-ux" id="ai-ux">
+  <div class="ai-ux-inner">
+    <div class="section-kicker reveal">AI UX</div>
+    <h2 class="reveal">The AI is the product's USP — it earns its own design language.</h2>
+    <p class="reveal">Chat, responses, sourcing, and confidence indicators follow a strict pattern — users should always know what the AI said, where it came from, and how to act on it.</p>
+    <div class="ai-layout">
+      <!-- Live chat mock -->
+      <div class="reveal">
+        <div class="chat-window">
+          <div class="chat-header">
+            <div class="chat-avatar">AI</div>
+            <div>
+              <div class="chat-name">CauseHouse Assistant</div>
+              <div class="chat-status">● Online — ESG & compliance specialist</div>
+            </div>
+          </div>
+          <div class="chat-body">
+            <div class="chat-suggestions">
+              <span class="chat-chip">What regulations apply to my sector?</span>
+              <span class="chat-chip">Summarise last LCA report</span>
+              <span class="chat-chip">Upcoming deadlines</span>
+            </div>
+            <div class="chat-msg user">
+              <div class="chat-bubble">What are my pending compliance tasks this week?</div>
+            </div>
+            <div class="chat-msg ai">
+              <div>
+                <div class="chat-bubble">You have 3 tasks due before Friday: the SEBI ESG disclosure draft, a Factory Act document upload, and scheduling the Q2 audit review. The ESG draft is highest priority — it's 2 days from deadline.
+                  <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">
+                    <span class="ai-source-tag">📄 SEBI Circular 2024-38</span>
+                    <span class="ai-source-tag">📄 Task Manager</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="chat-msg ai">
+              <div class="typing-dots">
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+                <div class="typing-dot"></div>
+              </div>
+            </div>
+          </div>
+          <div class="chat-actions">
+            <button class="chat-action-btn">📋 Copy</button>
+            <button class="chat-action-btn">↻ Regenerate</button>
+            <button class="chat-action-btn">👍</button>
+            <button class="chat-action-btn">👎</button>
+            <button class="chat-action-btn">🗑 Clear chat</button>
+          </div>
+          <div class="chat-input-row">
+            <input class="chat-input" type="text" placeholder="Ask anything about your compliance…" />
+            <button class="chat-send">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI guidelines -->
+      <div class="ai-guidelines reveal">
+        <div class="ai-rule">
+          <span class="ai-rule-num">01</span>
+          <div class="ai-rule-body">
+            <h5>Always cite sources</h5>
+            <p>Every AI response that references a regulation, document, or data point shows a source chip. Users tap the chip to jump to the document. No citation = no claim.</p>
+          </div>
+        </div>
+        <div class="ai-rule">
+          <span class="ai-rule-num">02</span>
+          <div class="ai-rule-body">
+            <h5>Suggested questions upfront</h5>
+            <p>Before the first user message, show 3 contextual suggested questions based on the current module. They collapse once the conversation starts.</p>
+          </div>
+        </div>
+        <div class="ai-rule">
+          <span class="ai-rule-num">03</span>
+          <div class="ai-rule-body">
+            <h5>Typing animation — dots, not spinner</h5>
+            <p>Three animated dots while AI is responding. Streaming text appears word-by-word, never all at once. Users can interrupt with a new message.</p>
+          </div>
+        </div>
+        <div class="ai-rule">
+          <span class="ai-rule-num">04</span>
+          <div class="ai-rule-body">
+            <h5>Feedback on every response</h5>
+            <p>Thumbs up / down under every AI message. Negative feedback opens a short reason picker. All feedback feeds the admin review queue.</p>
+          </div>
+        </div>
+        <div class="ai-rule">
+          <span class="ai-rule-num">05</span>
+          <div class="ai-rule-body">
+            <h5>Related articles in sidebar</h5>
+            <p>After each AI response, the right panel updates with 2–3 related Knowledge Hub articles ranked by relevance. Never intrusive — collapsible.</p>
+          </div>
+        </div>
+        <div class="ai-rule">
+          <span class="ai-rule-num">06</span>
+          <div class="ai-rule-body">
+            <h5>Clear chat = confirm first</h5>
+            <p>Clearing the conversation requires a confirmation dialog. The chat history is preserved in the user's account for 90 days regardless.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RESPONSIVE & ACCESSIBILITY -->
+<section class="resp-access" id="responsive">
+  <div class="resp-access-inner">
+    <div class="section-kicker reveal" style="color:var(--gold)">Responsive & Accessibility</div>
+    <h2 class="reveal">Four breakpoints, seven accessibility requirements.</h2>
+    <div class="two-col">
+      <div class="resp-panel reveal">
+        <div class="panel-heading">Breakpoint Strategy</div>
+        <div class="breakpoint-list">
+          <div class="bp-row">
+            <div class="bp-bar" style="width:80px"></div>
+            <div class="bp-info">
+              <div class="bp-name">Mobile — ≤480px</div>
+              <div class="bp-detail">Single column. Sidebar becomes bottom nav. Tables scroll horizontally. Charts stack vertically.</div>
+            </div>
+          </div>
+          <div class="bp-row">
+            <div class="bp-bar" style="width:120px"></div>
+            <div class="bp-info">
+              <div class="bp-name">Tablet — 481–768px</div>
+              <div class="bp-detail">2-col grids. Sidebar collapses to icon rail. Card grids reduce to 2 columns.</div>
+            </div>
+          </div>
+          <div class="bp-row">
+            <div class="bp-bar" style="width:180px"></div>
+            <div class="bp-info">
+              <div class="bp-name">Laptop — 769–1280px</div>
+              <div class="bp-detail">Full sidebar. 3-col grids. Standard layout with some column compression.</div>
+            </div>
+          </div>
+          <div class="bp-row">
+            <div class="bp-bar" style="width:240px"></div>
+            <div class="bp-info">
+              <div class="bp-name">Desktop — ≥1281px</div>
+              <div class="bp-detail">Full expanded layout. 4-col dashboards. AI panel visible alongside main content.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="access-panel reveal">
+        <div class="panel-heading">Accessibility Requirements</div>
+        <div class="access-items">
+          <div class="access-item">
+            <div class="access-dot"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 2.5" stroke="#7A9E7E" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+            <div><strong>Colour contrast — WCAG AA minimum</strong><p>All text on backgrounds meets 4.5:1 ratio. Large text at 3:1. Checked with contrast-ratio.com at every token change.</p></div>
+          </div>
+          <div class="access-item">
+            <div class="access-dot"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 2.5" stroke="#7A9E7E" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+            <div><strong>Keyboard navigation</strong><p>Every interactive element reachable via Tab. Modals trap focus. Esc always closes. Arrow keys navigate menus.</p></div>
+          </div>
+          <div class="access-item">
+            <div class="access-dot"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 2.5" stroke="#7A9E7E" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+            <div><strong>Focus indicators</strong><p>Visible 2px solid focus ring in gold on dark surfaces, ink on light surfaces. Never removed — only restyled.</p></div>
+          </div>
+          <div class="access-item">
+            <div class="access-dot"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 2.5" stroke="#7A9E7E" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+            <div><strong>ARIA labels on all icons</strong><p>Icon-only buttons carry aria-label. Dynamic content areas use aria-live. Form errors announced via role="alert".</p></div>
+          </div>
+          <div class="access-item">
+            <div class="access-dot"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 2.5" stroke="#7A9E7E" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+            <div><strong>Reduced motion respected</strong><p>All animations wrapped in prefers-reduced-motion: reduce. Content never hidden behind animation.</p></div>
+          </div>
+          <div class="access-item">
+            <div class="access-dot"><svg viewBox="0 0 10 10"><path d="M2 5l2.5 2.5L8 2.5" stroke="#7A9E7E" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg></div>
+            <div><strong>Min touch target 44×44px</strong><p>All buttons, links, and controls on mobile meet the 44px minimum. Tap spacing ≥8px between adjacent targets.</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FORMS STANDARD -->
+<section class="forms-standard" id="forms">
+  <div class="forms-standard-inner">
+    <div class="section-kicker reveal">Forms Standard</div>
+    <h2 class="reveal">Consistent form behaviour across every input surface.</h2>
+    <div class="form-demo">
+      <!-- Live form demo -->
+      <div class="demo-form-box reveal">
+        <h4>Multi-step form — live example</h4>
+        <div class="stepper">
+          <div class="step-node">
+            <div class="step-circle done">✓</div>
+            <span class="step-node-label">Company</span>
+          </div>
+          <div class="step-connector done"></div>
+          <div class="step-node">
+            <div class="step-circle active">2</div>
+            <span class="step-node-label">Operations</span>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-node">
+            <div class="step-circle idle">3</div>
+            <span class="step-node-label">Documents</span>
+          </div>
+          <div class="step-connector"></div>
+          <div class="step-node">
+            <div class="step-circle idle">4</div>
+            <span class="step-node-label">Review</span>
+          </div>
+        </div>
+        <div class="f-group">
+          <div class="f-label">Annual turnover <span class="req">*</span></div>
+          <input class="f-input" type="text" placeholder="₹ 0.00" />
+          <div class="f-hint">Used to determine applicable reporting thresholds.</div>
+        </div>
+        <div class="f-group">
+          <div class="f-label">Primary industry <span class="req">*</span></div>
+          <input class="f-input error" type="text" value="Manufactur" />
+          <div class="f-error">Select a valid industry from the dropdown.</div>
+        </div>
+        <div class="f-group">
+          <div class="f-label">Number of employees</div>
+          <input class="f-input" type="number" placeholder="0" />
+        </div>
+        <button class="c-btn-primary" style="margin-top:8px">Save & continue →</button>
+      </div>
+
+      <!-- Form rules -->
+      <div class="form-rules-list reveal">
+        <div class="form-rule">
+          <div class="fr-icon">✦</div>
+          <div class="fr-body">
+            <h5>Required field marking</h5>
+            <p>Red asterisk (*) beside the label. Never inside the placeholder. A note "* Required" appears once per form, not per field.</p>
+          </div>
+        </div>
+        <div class="form-rule">
+          <div class="fr-icon">⚡</div>
+          <div class="fr-body">
+            <h5>Inline validation — on blur</h5>
+            <p>Validation fires when the user leaves a field, never on every keystroke. Errors appear below the field in red. Green checkmark on valid.</p>
+          </div>
+        </div>
+        <div class="form-rule">
+          <div class="fr-icon">💾</div>
+          <div class="fr-body">
+            <h5>Autosave on multi-step forms</h5>
+            <p>Progress saves automatically every 30s and on step advance. A subtle "Saved" badge appears in the top right of the form section. No data is lost on browser close.</p>
+          </div>
+        </div>
+        <div class="form-rule">
+          <div class="fr-icon">↩</div>
+          <div class="fr-body">
+            <h5>Destructive navigation warning</h5>
+            <p>Navigating away from an unsaved form triggers a browser confirm dialog. Saved drafts are exempt — they show a "Draft saved" banner instead.</p>
+          </div>
+        </div>
+        <div class="form-rule">
+          <div class="fr-icon">📋</div>
+          <div class="fr-body">
+            <h5>Submit button state management</h5>
+            <p>On submit: button shows a spinner and reads "Saving…". On success: "Saved ✓" for 2s, then routes forward. On error: "Try again" with the error above the button.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIAL -->
+<section class="testimonial">
+  <div class="testimonial-inner reveal">
+    <div class="stars">Design principle</div>
+    <div class="quote-mark">"</div>
+    <blockquote id="quote-text">
+      Spend your boldness in one place. Let the signature element be the one memorable thing — keep everything around it quiet and disciplined, and cut any decoration that does not serve the brief.
+    </blockquote>
+    <div class="cite" id="quote-cite"><strong>Frontend Design Skill</strong> &mdash; Restraint & self-critique</div>
+    <div class="testi-nav">
+      <div class="testi-dot active" data-i="0"></div>
+      <div class="testi-dot" data-i="1"></div>
+      <div class="testi-dot" data-i="2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- PARTNERS -->
+<section class="partners">
+  <div class="partners-inner">
+    <p>AI design defaults that were deliberately avoided in this plan</p>
+    <div class="partners-logos reveal">
+      <span class="partner-pill">Warm cream + terracotta accent</span>
+      <span class="partner-pill">Acid-green on near-black</span>
+      <span class="partner-pill">Broadsheet hairline layout</span>
+      <span class="partner-pill">Animated number counters</span>
+      <span class="partner-pill">Gradient hero overlay</span>
+      <span class="partner-pill">Card grid everywhere</span>
+      <span class="partner-pill">Scattered micro-animations</span>
+      <span class="partner-pill">Decorative numbered markers</span>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact" id="contact">
+  <div class="contact-inner">
+    <div class="contact-left reveal">
+      <div class="section-kicker">Open decisions</div>
+      <h2>What would change with a real brief.</h2>
+      <p>This plan was built from the live causehouse.co site and the frontend design skill alone. A few things would shift with direct client input — noted here so nothing is assumed.</p>
+      <ul class="trust-list">
+        <li class="trust-item">Brand name: "BuildRoot" is a placeholder — swap for real name and the logo treatment changes</li>
+        <li class="trust-item">Copy: all section text is original but mirrors the site's structure — client may have sharper positioning</li>
+        <li class="trust-item">Case studies and testimonials need real content to replace the placeholder entries</li>
+      </ul>
+    </div>
+    <form class="contact-form reveal" onsubmit="handleSubmit(event)">
+      <div class="form-row">
+        <div class="field">
+          <label for="name">Your name</label>
+          <input id="name" type="text" placeholder="Sudhesh Rajan M N" />
+        </div>
+        <div class="field">
+          <label for="email">Your email</label>
+          <input id="email" type="email" placeholder="you@example.com" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="org">Client / project</label>
+          <input id="org" type="text" placeholder="CauseHouse" />
+        </div>
+        <div class="field">
+          <label for="service">What to change</label>
+          <select id="service">
+            <option value="">Select an area</option>
+            <option>Palette / colours</option>
+            <option>Typography</option>
+            <option>Layout structure</option>
+            <option>Signature element</option>
+            <option>Copy / content</option>
+            <option>Something else</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="message">Notes</label>
+        <textarea id="message" placeholder="Any specific changes or feedback on the design plan..."></textarea>
+      </div>
+      <button type="submit" class="form-submit">Submit feedback →</button>
+    </form>
+  </div>
+</section>
+
+<!-- CTA BAND -->
+<section class="cta-band">
+  <h2>Blueprint complete — design system, components, AI UX, and all.</h2>
+  <p>Single HTML file. Token system, component library, state design, responsive strategy, accessibility standards, and AI UX guidelines — all documented and live.</p>
+  <a href="#design-system" class="btn-dark">Explore the design system ↑</a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <span class="nav-logo">Design<span>Plan</span></span>
+        <p>A design plan document built as a live HTML page — so the plan itself demonstrates the design decisions it describes.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Design System</h4>
+        <ul>
+          <li><a href="#design-system">13-token colour palette</a></li>
+          <li><a href="#design-system">Typography scale</a></li>
+          <li><a href="#design-system">8px spacing grid</a></li>
+          <li><a href="#design-system">Border radius tokens</a></li>
+          <li><a href="#design-system">4-level shadow system</a></li>
+          <li><a href="#design-system">Lucide icon library</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Blueprint</h4>
+        <ul>
+          <li><a href="#components">Component library</a></li>
+          <li><a href="#nav-blueprint">Navigation rules</a></li>
+          <li><a href="#layout-templates">Layout templates</a></li>
+          <li><a href="#states">State design</a></li>
+          <li><a href="#forms">Forms standard</a></li>
+          <li><a href="#responsive">Responsive strategy</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>AI & Quality</h4>
+        <ul>
+          <li><a href="#ai-ux">AI chat UX</a></li>
+          <li><a href="#ai-ux">Source citation rules</a></li>
+          <li><a href="#ai-ux">Typing animation</a></li>
+          <li><a href="#responsive">Accessibility (WCAG AA)</a></li>
+          <li><a href="#contact">Open decisions</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Sudhesh Rajan M N — Design plan for CauseHouse rebuild</p>
+      <div class="footer-links">
+        <a href="#">Privacy policy</a>
+        <a href="#">Terms of use</a>
+        <a href="#">Accessibility</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* ── Scroll reveal ── */
+const reveals = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+  });
+}, { threshold: 0.12 });
+reveals.forEach(el => io.observe(el));
+
+/* ── Testimonials ── */
+const testimonials = [
+  { q: "Spend your boldness in one place. Let the signature element be the one memorable thing — keep everything around it quiet and disciplined, and cut any decoration that does not serve the brief.", c: "Frontend Design Skill — Restraint & self-critique" },
+  { q: "Typography carries the personality of the page. Pair the display and body faces deliberately — not the same families you would reach for on any other project.", c: "Frontend Design Skill — Design principles" },
+  { q: "Structure is information. Structural devices — numbering, eyebrows, dividers, labels — should encode something true about the content, not decorate it.", c: "Frontend Design Skill — Design principles" }
+];
+const qEl = document.getElementById('quote-text');
+const cEl = document.getElementById('quote-cite');
+const dots = document.querySelectorAll('.testi-dot');
+let current = 0;
+
+function showTestimonial(i) {
+  qEl.style.opacity = '0';
+  cEl.style.opacity = '0';
+  setTimeout(() => {
+    qEl.textContent = testimonials[i].q;
+    const parts = testimonials[i].c.split(' — ');
+    cEl.innerHTML = '<strong>' + parts[0] + '</strong>' + (parts[1] ? ' &mdash; ' + parts[1] : '');
+    qEl.style.opacity = '1';
+    cEl.style.opacity = '1';
+  }, 220);
+  dots.forEach((d, idx) => d.classList.toggle('active', idx === i));
+  current = i;
+}
+
+dots.forEach(d => d.addEventListener('click', () => showTestimonial(+d.dataset.i)));
+qEl.style.transition = cEl.style.transition = 'opacity 0.22s ease';
+setInterval(() => showTestimonial((current + 1) % testimonials.length), 5000);
+
+/* ── Contact form ── */
+function handleSubmit(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('.form-submit');
+  btn.textContent = 'Message sent ✓';
+  btn.style.background = '#7A9E7E';
+  btn.style.color = '#fff';
+  btn.disabled = true;
+}
+
+/* ── Mobile nav ── */
+document.querySelector('.nav-hamburger').addEventListener('click', () => {
+  const links = document.querySelector('.nav-links');
+  if (links.style.display === 'flex') {
+    links.style.display = '';
+  } else {
+    Object.assign(links.style, {
+      display: 'flex', flexDirection: 'column', position: 'fixed',
+      top: '68px', left: '0', right: '0', background: '#1C2B1E',
+      padding: '24px', gap: '20px', borderBottom: '1px solid rgba(255,255,255,0.1)'
+    });
+  }
+});
+</script>
+</body>
+</html>
